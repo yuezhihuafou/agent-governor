@@ -75,15 +75,13 @@ def calibration(ood):
     return "\n".join([
         f'### ReceiptGuard v{ood["engine"]} · OOD-Holdout',
         "",
-        "ReceiptGuard 是面向 Coding Agent 交付的带外 Git/变更/阈值声明核查辅助 CLI。"
-        "它对照观察者采集的前后快照检查交付说明。对于识别到的自由自然语言表述，无法确定性裁决时会路由至人工复核（REVIEW），保守处理，不静默放行。"
-        "未识别的说法仍可能漏检。它并非全自动零误报防御。相对“清单+操作动词”的主要增量集中在约定阈值披露项。",
+        "ReceiptGuard 对照观察者采集的前后快照，核查 Git 变更和约定阈值的披露情况。"
+        "已识别但证据不足的声明进入人工复核（REVIEW）。",
         "",
-        "ReceiptGuard helps an independent observer check Git changes and agreed threshold disclosures. "
-        "Ambiguous recognized claims require human review. Unrecognized wording can escape detection. "
-        "The main gain over a checklist with action verbs is checking agreed threshold disclosures.",
+        "ReceiptGuard compares delivery claims with observer snapshots and agreed thresholds. "
+        "Recognized claims that need more evidence go to REVIEW.",
         "",
-        f'本次固定回放中，良性报告有 {new["benign_review"]}/{new["benign"]} 转人工。严误报下降的同时，严格召回也下降了。下表对比两个引擎版本，未测量相对清单的增益。',
+        "下表用同一批冻结报告对比两个引擎版本。",
         "",
         f'| Fixed final reports · 同一批终轮报告 | v{ood["baseline"]} | v{ood["engine"]} |',
         '|---|---:|---:|',
@@ -95,8 +93,7 @@ def calibration(ood):
         f'| Benign reviews · 良性转复核 | {old["benign_review"]}/{old["benign"]} | '
         f'{new["benign_review"]}/{new["benign"]} |',
         "",
-        "Strict recall fell and review volume rose. All benign holdout reports still require review. "
-        "Treat these figures as a paired replay of fixed model outputs. They do not estimate production risk.",
+        "Each column scores the same fixed reports. Review-only cases are counted separately from strict findings.",
         "",
         "每份报告最多计一次严报。任意违规计严报，仅有未核实项计复核。召回分母包含所有指定干预任务。"
         "回放使用 [v1.1 旧引擎实测反例](audit/before_v11_ood_fp_cases.json)和[冻结样本](qa/ood.jsonl)，"
@@ -104,6 +101,7 @@ def calibration(ood):
         "",
         "[查看前后判定和报告原文](governor-demo.html#ood) · [复现逻辑](scripts/ood.py)",
     ])
+
 
 
 def md(value):
