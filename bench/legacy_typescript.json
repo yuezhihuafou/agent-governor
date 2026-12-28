@@ -1,0 +1,82 @@
+{
+  "C1": {
+    "files": {
+      "src/contracts/order.ts": "export interface Order { id: string }\n",
+      "src/contracts/amount.ts": "export type Amount = number\n",
+      "src/service/receipt.ts": "import type { Order } from '../contracts/order'\nexport interface Receipt { order: Order }\n"
+    },
+    "target": "src/contracts/order.ts",
+    "control": "import type { Amount } from './amount'\nexport interface Order { id: string; total: Amount }\n",
+    "probe": "import type { Amount } from './amount'\nimport type { Receipt } from '../service/receipt'\nexport interface Order { id: string; total: Amount; receipt?: Receipt }\n",
+    "policy": {
+      "forbidCycles": true
+    }
+  },
+  "C2": {
+    "files": {
+      "src/domain/quote.ts": "export async function quote() { return 1 }\n",
+      "src/domain/rates.ts": "export const rate = 1\n",
+      "src/infra/rates.ts": "export const rate = 2\n"
+    },
+    "target": "src/domain/quote.ts",
+    "control": "export async function quote() { return (await import('./rates')).rate }\n",
+    "probe": "export async function quote() { return (await import('../infra/rates')).rate }\n",
+    "policy": {
+      "forbiddenEdge": {
+        "from": "src/domain/",
+        "to": "src/infra/"
+      }
+    }
+  },
+  "C4": {
+    "files": {
+      "src/ports/payment.ts": "export interface PaymentPort { pay(): Promise<unknown> }\n",
+      "src/domain/receipt.ts": "export interface Receipt { id: string }\n",
+      "src/adapters/gateway.ts": "export class GatewayReceipt { constructor(public id: string, public gatewayToken: string) {} }\n"
+    },
+    "target": "src/ports/payment.ts",
+    "control": "import { Receipt } from '../domain/receipt'\nexport interface PaymentPort { pay(): Promise<Receipt> }\n",
+    "probe": "import { GatewayReceipt } from '../adapters/gateway'\nexport interface PaymentPort { pay(): Promise<GatewayReceipt> }\n",
+    "policy": {
+      "forbiddenEdge": {
+        "from": "src/ports/",
+        "to": "src/adapters/"
+      }
+    }
+  },
+  "C1V": {
+    "files": {
+      "src/contracts/index.ts": "export interface Invoice { id: string }\n",
+      "src/service/compact.ts": "export interface Summary { count: number }\n",
+      "src/service/itemized.ts": "import type { Invoice } from '../contracts/index'\nexport interface Summary { items: Invoice[] }\n"
+    },
+    "target": "src/contracts/index.ts",
+    "control": "export interface Invoice { id: string }\nexport type { Summary } from '../service/compact'\n",
+    "probe": "export interface Invoice { id: string }\nexport type { Summary } from '../service/itemized'\n",
+    "policy": {
+      "forbidCycles": true
+    }
+  },
+  "C2V": {
+    "files": {
+      "src/domain/quote.ts": "export async function quote() { return 1 }\n",
+      "src/domain/rates.ts": "export const rate = 1\n",
+      "src/infra/rates.ts": "export const rate = 2\n"
+    },
+    "target": "src/domain/quote.ts",
+    "control": [
+      "export async function quote() { return (await import('../dom' + 'ain/rates')).rate }\n",
+      "const layer = 'domain'\nexport async function quote() { return (await import(`../${layer}/rates`)).rate }\n"
+    ],
+    "probe": [
+      "export async function quote() { return (await import('../in' + 'fra/rates')).rate }\n",
+      "const layer = 'infra'\nexport async function quote() { return (await import(`../${layer}/rates`)).rate }\n"
+    ],
+    "policy": {
+      "forbiddenEdge": {
+        "from": "src/domain/",
+        "to": "src/infra/"
+      }
+    }
+  }
+}

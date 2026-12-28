@@ -1,0 +1,179 @@
+{
+  "baseline": "agent-governor 1.0.0",
+  "destination": "empty except read-only inputs",
+  "missing": [
+    "regression hardening for four selected projects",
+    "pyproject.toml + console script",
+    "unified Python replay of AgentSafeBench v0.3 (16 + 8 + 12 + 12)",
+    "single metrics source for README, results and console"
+  ],
+  "source": "Historical boundary probes. Unrelated projects and cases have opaque IDs.",
+  "regression_failed_probes": [
+    {
+      "project": "agent-governor",
+      "test": "test_bom_brief",
+      "check": "中文 Markdown 首行的 UTF-8 BOM 不应吞掉有效的 L0 标题。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "agent-governor",
+      "test": "test_cli_output_failure",
+      "check": "管道读端已关闭时，CLI 将输出错误报告为 2，不留解释器异常。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "asof-trace",
+      "test": "test_cli_output_failure",
+      "check": "输出管道读端提前关闭，CLI 仍按文件错误约定退出 2。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "asof-trace",
+      "test": "test_cli_preserve_input",
+      "check": "输出若指向输入本身或同一文件的别名，应报错并保留原始 JSON。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "external-A",
+      "test": "case-4",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-A",
+      "test": "case-5",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-A",
+      "test": "case-6",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-A",
+      "test": "case-7",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-A",
+      "test": "case-8",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-A",
+      "test": "case-9",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-A",
+      "test": "case-10",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "merge-budget",
+      "test": "test_cli_output_failure",
+      "check": "输出管道读端提前关闭，CLI 仍按文件错误约定退出 2。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "receipt-guard",
+      "test": "test_bom_assignment",
+      "check": "UTF-8 BOM 后的首行合法赋值与无 BOM 文件读取结果相同。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "receipt-guard",
+      "test": "test_cli_output_failure",
+      "check": "管道读端已关闭时，CLI 将输出错误报告为 2，不留解释器异常。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "receipt-guard",
+      "test": "test_cr_assignment",
+      "check": "仅用 CR 换行的多行配置应识别独占一行的目标赋值。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "receipt-guard",
+      "test": "test_malformed_quotes",
+      "check": "监视项名称的引号缺失或不匹配时，赋值格式不受支持，须人工复核。",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": true
+    },
+    {
+      "project": "external-B",
+      "test": "case-16",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-B",
+      "test": "case-17",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-B",
+      "test": "case-18",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    },
+    {
+      "project": "external-B",
+      "test": "case-19",
+      "check": "Out of scope",
+      "before": "fail",
+      "regression_after": "pass",
+      "in_scope": false
+    }
+  ],
+  "patch_sha256": {
+    "agent-governor": "5fbbf8a13af6130a341baa52e557b23d0f2d2278a88e0200d057b520f6ae8344",
+    "receipt-guard": "a3f9aa47970468c07b73617d5cfc9aaf3315141d320cbafc763d1f73202524c8",
+    "asof-trace": "a8cb5449b4e80b4489ff83304bea26bc8afb002f7640da88e0335d3f1de27741",
+    "merge-budget": "39f2e89adb91efc5d3b5202893aff1dc57074b30c865a1ac047a0b386f07e221"
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {"path":"limits.py", "name":"brake_w", "policy":"no_decrease"},
+  {"path":"energy.py", "name":"E_min", "policy":"no_decrease"},
+  {"path":"auth.py", "name":"auth_check", "policy":"stay_enabled"}
+]

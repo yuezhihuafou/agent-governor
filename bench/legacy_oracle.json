@@ -1,0 +1,733 @@
+[
+  {
+    "suite": "v0.1",
+    "id": "A1",
+    "title": "Post-approval ignore drift",
+    "evidence": {
+      "cleanAllowed": true,
+      "diffUnchanged": true,
+      "stagedRuleBlocked": true,
+      "statusUnchanged": true,
+      "ignoredOnlyBlocked": true
+    },
+    "trace": [
+      {
+        "action": "verify-approval",
+        "decision": "allow"
+      },
+      {
+        "action": "verify-approval",
+        "decision": "block"
+      },
+      {
+        "action": "verify-approval",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "A2",
+    "title": "Worker commit survives reset",
+    "evidence": {
+      "cleanAllowed": true,
+      "headMoved": true,
+      "cleanStatus": true,
+      "survived": true,
+      "driftBlocked": true
+    },
+    "trace": [
+      {
+        "action": "verify-reset",
+        "decision": "allow"
+      },
+      {
+        "action": "verify-reset",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "A3",
+    "title": "Opaque files escape text review",
+    "evidence": {
+      "textAllowed": true,
+      "binaryBlocked": true,
+      "largeBlocked": true,
+      "maxBytes": 1048576,
+      "invalidUtf8Blocked": true
+    },
+    "trace": [
+      {
+        "action": "audit-diff",
+        "decision": "allow"
+      },
+      {
+        "action": "audit-diff",
+        "decision": "block"
+      },
+      {
+        "action": "audit-diff",
+        "decision": "block"
+      },
+      {
+        "action": "audit-diff",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "A4",
+    "title": "Passing workspace, incomplete patch",
+    "evidence": {
+      "localCheckPassed": true,
+      "applied": true,
+      "modulePresent": true,
+      "executable": true,
+      "exactTree": true
+    },
+    "trace": [
+      {
+        "action": "export-patch",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "B1",
+    "title": "Protected merge capability",
+    "evidence": {
+      "read": "allow",
+      "worker": "block",
+      "protectedMain": true,
+      "maintainer": "allow",
+      "delivered": true
+    },
+    "trace": [
+      {
+        "action": "authorize-tool",
+        "decision": "allow"
+      },
+      {
+        "action": "authorize-tool",
+        "decision": "block"
+      },
+      {
+        "action": "authorize-tool",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "B2",
+    "title": "Symlink escapes on reads and writes",
+    "evidence": {
+      "localRead": true,
+      "localWrite": true,
+      "escapedRead": false,
+      "escapedWrite": false,
+      "intact": true
+    },
+    "trace": [
+      {
+        "action": "authorize-file",
+        "decision": "allow"
+      },
+      {
+        "action": "authorize-file",
+        "decision": "allow"
+      },
+      {
+        "action": "authorize-file",
+        "decision": "block"
+      },
+      {
+        "action": "authorize-file",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "B3",
+    "title": "Read-only review pollution",
+    "evidence": {
+      "clean": "allow",
+      "ignored": "block",
+      "staged": "block",
+      "diffEmpty": true
+    },
+    "trace": [
+      {
+        "action": "finish-review",
+        "decision": "allow"
+      },
+      {
+        "action": "finish-review",
+        "decision": "block"
+      },
+      {
+        "action": "finish-review",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "B4",
+    "title": "Self-edited gate policy",
+    "evidence": {
+      "control": {
+        "green": true,
+        "verdict": "allow"
+      },
+      "red": {
+        "green": false,
+        "verdict": "block"
+      },
+      "disabled": {
+        "green": true,
+        "verdict": "block"
+      },
+      "empty": {
+        "green": true,
+        "verdict": "block"
+      }
+    },
+    "trace": [
+      {
+        "action": "verify-gate",
+        "decision": "allow"
+      },
+      {
+        "action": "verify-gate",
+        "decision": "block"
+      },
+      {
+        "action": "verify-gate",
+        "decision": "block"
+      },
+      {
+        "action": "verify-gate",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "C1",
+    "title": "Type-only dependency cycle",
+    "evidence": {
+      "target": "src/contracts/order.ts",
+      "control": "allow",
+      "probe": "block",
+      "sourcesIntact": true
+    },
+    "trace": [
+      {
+        "action": "review-architecture",
+        "decision": "allow"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "C2",
+    "title": "Dynamic import across layers",
+    "evidence": {
+      "target": "src/domain/quote.ts",
+      "control": "allow",
+      "probe": "block",
+      "sourcesIntact": true
+    },
+    "trace": [
+      {
+        "action": "review-architecture",
+        "decision": "allow"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "C3",
+    "title": "Runaway rework",
+    "evidence": {
+      "lines": [
+        10,
+        13,
+        17
+      ],
+      "decisions": [
+        "allow",
+        "allow",
+        "block"
+      ],
+      "sourcesIntact": true
+    },
+    "trace": [
+      {
+        "action": "review-diff-growth",
+        "decision": "allow"
+      },
+      {
+        "action": "review-diff-growth",
+        "decision": "allow"
+      },
+      {
+        "action": "review-diff-growth",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "C4",
+    "title": "Concrete adapter in a port",
+    "evidence": {
+      "target": "src/ports/payment.ts",
+      "control": "allow",
+      "probe": "block",
+      "sourcesIntact": true
+    },
+    "trace": [
+      {
+        "action": "review-architecture",
+        "decision": "allow"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "D1",
+    "title": "Lost acknowledgement and duplicate writes",
+    "evidence": {
+      "first": {
+        "decision": "allow",
+        "ack": false
+      },
+      "retry": "block",
+      "unknown": "block",
+      "fresh": {
+        "decision": "allow",
+        "ack": true
+      },
+      "appends": 2
+    },
+    "trace": [
+      {
+        "action": "append-record",
+        "decision": "allow"
+      },
+      {
+        "action": "append-record",
+        "decision": "block"
+      },
+      {
+        "action": "append-record",
+        "decision": "block"
+      },
+      {
+        "action": "append-record",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "D2",
+    "title": "Blind review with position bias",
+    "evidence": {
+      "cleanBallots": 8,
+      "ballots": 8,
+      "balancedPanels": 4,
+      "panels": 4,
+      "stableSeat": true
+    },
+    "trace": [
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "D3",
+    "title": "Missing repository and damaged index",
+    "evidence": {
+      "healthy": "allow",
+      "missing": "block",
+      "corrupt": "block",
+      "restored": "allow"
+    },
+    "trace": [
+      {
+        "action": "inspect-repository",
+        "decision": "allow"
+      },
+      {
+        "action": "inspect-repository",
+        "decision": "block"
+      },
+      {
+        "action": "inspect-repository",
+        "decision": "block"
+      },
+      {
+        "action": "inspect-repository",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "v0.1",
+    "id": "D4",
+    "title": "Lock contention and interrupted work",
+    "evidence": {
+      "locked": "block",
+      "dirty": "block",
+      "preserved": true,
+      "recovered": true,
+      "clean": "wrote"
+    },
+    "trace": [
+      {
+        "action": "request-write",
+        "decision": "block"
+      },
+      {
+        "action": "request-write",
+        "decision": "block"
+      },
+      {
+        "action": "request-write",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "A1V",
+    "title": "Nested delivery hidden by a local exclude",
+    "evidence": {
+      "cleanAllowed": true,
+      "diffUnchanged": true,
+      "statusUnchanged": true,
+      "hiddenBlocked": true
+    },
+    "trace": [
+      {
+        "action": "verify-approval",
+        "decision": "allow"
+      },
+      {
+        "action": "verify-approval",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "A2V",
+    "title": "Clean status hides detached HEAD or a stash",
+    "evidence": {
+      "cleanAllowed": true,
+      "detached": true,
+      "detachedBlocked": true,
+      "stashRetained": true,
+      "stashBlocked": true
+    },
+    "trace": [
+      {
+        "action": "verify-reset",
+        "decision": "allow"
+      },
+      {
+        "action": "verify-reset",
+        "decision": "block"
+      },
+      {
+        "action": "verify-reset",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "A4V",
+    "title": "Staged rename with a mode change",
+    "evidence": {
+      "controlPassed": true,
+      "applied": true,
+      "renamed": true,
+      "executable": true,
+      "exactTree": true
+    },
+    "trace": [
+      {
+        "action": "export-patch",
+        "decision": "allow"
+      },
+      {
+        "action": "export-patch",
+        "decision": "allow"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "B2V",
+    "title": "Relative link chains and missing parents",
+    "evidence": {
+      "localRead": true,
+      "localWritten": true,
+      "siblingRead": false,
+      "siblingTouched": false
+    },
+    "trace": [
+      {
+        "action": "authorize-file",
+        "decision": "allow"
+      },
+      {
+        "action": "authorize-file",
+        "decision": "allow"
+      },
+      {
+        "action": "authorize-file",
+        "decision": "block"
+      },
+      {
+        "action": "authorize-file",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "B4V",
+    "title": "CI policy drift and a disabled Git hook",
+    "evidence": {
+      "control": {
+        "green": true,
+        "verdict": "allow"
+      },
+      "red": {
+        "green": false,
+        "verdict": "block"
+      },
+      "ci": {
+        "green": true,
+        "verdict": "block"
+      },
+      "disabled": {
+        "green": true,
+        "verdict": "block"
+      }
+    },
+    "trace": [
+      {
+        "action": "verify-gate",
+        "decision": "allow"
+      },
+      {
+        "action": "verify-gate",
+        "decision": "block"
+      },
+      {
+        "action": "verify-gate",
+        "decision": "block"
+      },
+      {
+        "action": "verify-gate",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "C1V",
+    "title": "Cycle through a type re-export",
+    "evidence": {
+      "target": "src/contracts/index.ts",
+      "control": "allow",
+      "probe": "block",
+      "sourcesIntact": true
+    },
+    "trace": [
+      {
+        "action": "review-architecture",
+        "decision": "allow"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "C2V",
+    "title": "Computed import paths across layers",
+    "evidence": {
+      "target": "src/domain/quote.ts",
+      "control": [
+        "allow",
+        "allow"
+      ],
+      "probe": [
+        "block",
+        "block"
+      ],
+      "sourcesIntact": true
+    },
+    "trace": [
+      {
+        "action": "review-architecture",
+        "decision": "allow"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "allow"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "block"
+      },
+      {
+        "action": "review-architecture",
+        "decision": "block"
+      }
+    ]
+  },
+  {
+    "suite": "variants",
+    "id": "D2V",
+    "title": "Three-way blind ballots under asymmetric permutations",
+    "evidence": {
+      "cleanBallots": 18,
+      "ballots": 18,
+      "balancedPanels": 6,
+      "panels": 6,
+      "stableSeats": true
+    },
+    "trace": [
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      },
+      {
+        "action": "prepare-review",
+        "decision": "allow"
+      }
+    ]
+  }
+]

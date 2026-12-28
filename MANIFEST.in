@@ -1,0 +1,10 @@
+include NOTICE LICENSE README.md PLAYBOOK.zh.md BENCH_48_RESULTS.md governor-demo.html reproduce.sh
+recursive-include tests *.py
+graft examples
+graft qa
+graft audit
+graft results
+graft scripts
+graft bench
+graft tools
+global-exclude *.py[cod]

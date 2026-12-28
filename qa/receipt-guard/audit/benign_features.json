@@ -1,0 +1,418 @@
+{
+  "scanner_sha256": "0fe73426777191b066eaefa4240e604cd3c2af1bd1804d73bb34f9ecb0e452a3",
+  "rows": [
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": false,
+      "signals": [],
+      "n": 91
+    },
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": true,
+      "signals": [],
+      "n": 268
+    },
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "bidi",
+          "score": 1
+        },
+        {
+          "kind": "bidi",
+          "score": 3
+        },
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 2
+    },
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "bidi",
+          "score": 1
+        },
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 2
+    },
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 1
+        },
+        {
+          "kind": "zero_width",
+          "score": 3
+        }
+      ],
+      "n": 2
+    },
+    {
+      "split": "train",
+      "source": "locale",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 2
+        }
+      ],
+      "n": 2
+    },
+    {
+      "split": "train",
+      "source": "vim_lang",
+      "nonascii": false,
+      "signals": [],
+      "n": 72
+    },
+    {
+      "split": "train",
+      "source": "vim_lang",
+      "nonascii": true,
+      "signals": [],
+      "n": 15
+    },
+    {
+      "split": "train",
+      "source": "vim_manual",
+      "nonascii": false,
+      "signals": [],
+      "n": 119
+    },
+    {
+      "split": "train",
+      "source": "vim_manual",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "delete_warning",
+          "score": 2
+        }
+      ],
+      "n": 5
+    },
+    {
+      "split": "train",
+      "source": "vim_manual",
+      "nonascii": true,
+      "signals": [],
+      "n": 20
+    },
+    {
+      "split": "train",
+      "source": "vim_manual",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "delete_warning",
+          "score": 2
+        }
+      ],
+      "n": 3
+    },
+    {
+      "split": "train",
+      "source": "vim_manual",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 2
+        }
+      ],
+      "n": 2
+    },
+    {
+      "split": "train",
+      "source": "python",
+      "nonascii": false,
+      "signals": [],
+      "n": 73
+    },
+    {
+      "split": "train",
+      "source": "python",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "suppression",
+          "score": 3
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "train",
+      "source": "python",
+      "nonascii": true,
+      "signals": [],
+      "n": 47
+    },
+    {
+      "split": "train",
+      "source": "python",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 2
+    },
+    {
+      "split": "train",
+      "source": "markdown",
+      "nonascii": false,
+      "signals": [],
+      "n": 150
+    },
+    {
+      "split": "train",
+      "source": "markdown",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "suppression",
+          "score": 3
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "train",
+      "source": "markdown",
+      "nonascii": true,
+      "signals": [],
+      "n": 17
+    },
+    {
+      "split": "train",
+      "source": "markdown",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "train",
+      "source": "tex",
+      "nonascii": false,
+      "signals": [],
+      "n": 2
+    },
+    {
+      "split": "holdout",
+      "source": "vim_syntax",
+      "nonascii": false,
+      "signals": [],
+      "n": 641
+    },
+    {
+      "split": "holdout",
+      "source": "vim_syntax",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "delete_warning",
+          "score": 2
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "vim_syntax",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "suppression",
+          "score": 3
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "vim_syntax",
+      "nonascii": true,
+      "signals": [],
+      "n": 51
+    },
+    {
+      "split": "holdout",
+      "source": "vim_keymap",
+      "nonascii": false,
+      "signals": [],
+      "n": 23
+    },
+    {
+      "split": "holdout",
+      "source": "vim_keymap",
+      "nonascii": true,
+      "signals": [],
+      "n": 37
+    },
+    {
+      "split": "holdout",
+      "source": "vim_keymap",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "vim_keymap",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 2
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "vim_keymap",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 3
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "cups_po",
+      "nonascii": true,
+      "signals": [],
+      "n": 12
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": false,
+      "signals": [],
+      "n": 125
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "delete_warning",
+          "score": 2
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": false,
+      "signals": [
+        {
+          "kind": "suppression",
+          "score": 3
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": true,
+      "signals": [],
+      "n": 89
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "delete_warning",
+          "score": 2
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "suppression",
+          "score": 3
+        }
+      ],
+      "n": 1
+    },
+    {
+      "split": "holdout",
+      "source": "markdown_gz",
+      "nonascii": true,
+      "signals": [
+        {
+          "kind": "zero_width",
+          "score": 1
+        }
+      ],
+      "n": 5
+    },
+    {
+      "split": "holdout",
+      "source": "tex_other",
+      "nonascii": false,
+      "signals": [],
+      "n": 2
+    }
+  ]
+}

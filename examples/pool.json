@@ -1,0 +1,11 @@
+{
+  "base": {"search": 2, "queue": 2, "worker": 2},
+  "budgets": [
+    {"id": "connections", "limit": 12, "weights": {"search": 1, "queue": 1, "worker": 1}}
+  ],
+  "changes": [
+    {"id": "A", "cost": 5, "delta": {"search": 3}},
+    {"id": "B", "cost": 2, "delta": {"queue": 3}},
+    {"id": "C", "cost": 2, "delta": {"worker": 3}}
+  ]
+}

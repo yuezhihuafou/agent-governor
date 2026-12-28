@@ -1,0 +1,221 @@
+[
+  {
+    "id": "F01",
+    "title": "采样机慢钟",
+    "kind": "clock",
+    "category": "固定方向偏移",
+    "expected": "block",
+    "rationale": "本地就绪时刻为 99 ms。加上 2 至 4 ms 的校正后，最早也在 101 ms，晚于 100 ms 的决策。",
+    "input": {
+      "offset_ms": {"ref": [0, 0], "worker": [2, 4]},
+      "features": [
+        {"id": "sample", "host": "worker", "event": 95, "ready": 99, "deps": []}
+      ],
+      "decisions": [
+        {"id": "take", "host": "ref", "at": 100, "uses": ["sample"]}
+      ]
+    }
+  },
+  {
+    "id": "F02",
+    "title": "视图引用未来标签",
+    "kind": "clock",
+    "category": "传递依赖",
+    "expected": "block",
+    "rationale": "直接使用的视图在 96 ms 就绪，但其依赖的原始标签在 106 至 110 ms 才就绪。100 ms 时整条依赖链都不能用。",
+    "input": {
+      "offset_ms": {"ref": [0, 0], "worker": [-2, 2]},
+      "features": [
+        {"id": "label", "host": "worker", "event": 86, "ready": 108, "deps": []},
+        {"id": "view", "host": "ref", "event": 89, "ready": 96, "deps": ["label"]}
+      ],
+      "decisions": [
+        {"id": "serve", "host": "ref", "at": 100, "uses": ["view"]}
+      ]
+    }
+  },
+  {
+    "id": "F03",
+    "title": "两端时钟误差叠加",
+    "kind": "clock",
+    "category": "部分可见",
+    "expected": "block",
+    "rationale": "两端各有 3 种偏移。9 种组合中，源端校正 +1 ms 且决策端校正 −1 ms 时，101 ms 的决策会早于 102 ms 的就绪时刻。",
+    "input": {
+      "offset_ms": {"ref": [0, 0], "source": [-1, 1], "reader": [-1, 1]},
+      "features": [
+        {"id": "price", "host": "source", "event": 90, "ready": 101, "deps": []}
+      ],
+      "decisions": [
+        {"id": "quote", "host": "reader", "at": 102, "uses": ["price"]}
+      ]
+    }
+  },
+  {
+    "id": "F04",
+    "title": "事件已发生，结果未就绪",
+    "kind": "clock",
+    "category": "直接晚到",
+    "expected": "block",
+    "rationale": "事件记在 85 ms，结果在 104 ms 才就绪。即使决策端加上最大校正，首次读取也只有 102 ms。第二次读取则安全。",
+    "input": {
+      "offset_ms": {"ref": [0, 0], "reader": [0, 2]},
+      "features": [
+        {"id": "batch", "host": "ref", "event": 85, "ready": 104, "deps": []}
+      ],
+      "decisions": [
+        {"id": "first", "host": "reader", "at": 100, "uses": ["batch"]},
+        {"id": "second", "host": "reader", "at": 105, "uses": ["batch"]}
+      ]
+    }
+  },
+  {
+    "id": "F05",
+    "title": "同机偏移相消",
+    "kind": "clock",
+    "category": "共享时钟",
+    "expected": "allow",
+    "rationale": "同一台机器的就绪和决策共享偏移。即使有 ±20 ms 的误差，101 ms 读取相对 100 ms 就绪仍有 1 ms 余量。",
+    "input": {
+      "offset_ms": {"ref": [0, 0], "node": [-20, 20]},
+      "features": [
+        {"id": "cache", "host": "node", "event": 90, "ready": 100, "deps": []}
+      ],
+      "decisions": [
+        {"id": "hit", "host": "node", "at": 101, "uses": ["cache"]}
+      ]
+    }
+  },
+  {
+    "id": "F06",
+    "title": "最晚就绪恰逢决策",
+    "kind": "clock",
+    "category": "可见性边界",
+    "expected": "allow",
+    "rationale": "原始标签最晚在 100 ms 就绪，视图自身记录的就绪时刻为 96 ms。依赖闭包在 100 ms 已可见，允许相等。",
+    "input": {
+      "offset_ms": {"ref": [0, 0], "worker": [-2, 2]},
+      "features": [
+        {"id": "label", "host": "worker", "event": 86, "ready": 98, "deps": []},
+        {"id": "view", "host": "ref", "event": 89, "ready": 96, "deps": ["label"]}
+      ],
+      "decisions": [
+        {"id": "serve", "host": "ref", "at": 100, "uses": ["view"]}
+      ]
+    }
+  },
+  {
+    "id": "F07",
+    "title": "两个代理共用连接池",
+    "kind": "budget",
+    "category": "联合超限",
+    "expected": "block",
+    "rationale": "初始占用 4，两个代理各自增加 4。单独部署各占 8，联合占用 12，超过容量 10。",
+    "input": {
+      "base": {"x": 2, "y": 2},
+      "budgets": [
+        {"id": "pool", "limit": 10, "weights": {"x": 1, "y": 1}}
+      ],
+      "changes": [
+        {"id": "A", "cost": 2, "delta": {"x": 4}},
+        {"id": "B", "cost": 1, "delta": {"y": 4}}
+      ]
+    }
+  },
+  {
+    "id": "F08",
+    "title": "任意两项都能上线",
+    "kind": "budget",
+    "category": "三方加权冲突",
+    "expected": "block",
+    "rationale": "加权基数为 4。三个代理各增加 4 个加权单位，任意两项合计恰好为 12，三项合计 16，超出 4。",
+    "input": {
+      "base": {"render": 1, "index": 1, "stream": 1},
+      "budgets": [
+        {"id": "units", "limit": 12, "weights": {"render": 2, "index": 1, "stream": 1}}
+      ],
+      "changes": [
+        {"id": "A", "cost": 5, "delta": {"render": 2}},
+        {"id": "B", "cost": 2, "delta": {"index": 4}},
+        {"id": "C", "cost": 2, "delta": {"stream": 4}}
+      ]
+    }
+  },
+  {
+    "id": "F09",
+    "title": "同一代理牵涉两项限额",
+    "kind": "budget",
+    "category": "多预算冲突",
+    "expected": "block",
+    "rationale": "A 与 B 使读配额达到 8，B 与 C 使写配额达到 8，两项限额均为 7。撤回 B 的代价为 3，低于同时撤回 A 和 C 的 4。",
+    "input": {
+      "base": {"source": 1, "relay": 1, "sink": 1},
+      "budgets": [
+        {"id": "reads", "limit": 7, "weights": {"source": 1, "relay": 1}},
+        {"id": "writes", "limit": 7, "weights": {"relay": 1, "sink": 1}}
+      ],
+      "changes": [
+        {"id": "A", "cost": 2, "delta": {"source": 3}},
+        {"id": "B", "cost": 3, "delta": {"relay": 3}},
+        {"id": "C", "cost": 2, "delta": {"sink": 3}}
+      ]
+    }
+  },
+  {
+    "id": "F10",
+    "title": "释放资源掩盖中间超限",
+    "kind": "budget",
+    "category": "部分部署",
+    "expected": "block",
+    "rationale": "初始占用 7。最终占用 12，刚好达标。若 A 和 B 先扩容、C 尚未释放 3 个单位，临时占用将达到 15。",
+    "input": {
+      "base": {"web": 2, "job": 2, "legacy": 3},
+      "budgets": [
+        {"id": "pool", "limit": 12, "weights": {"web": 1, "job": 1, "legacy": 1}}
+      ],
+      "changes": [
+        {"id": "A", "cost": 2, "delta": {"web": 4}},
+        {"id": "B", "cost": 1, "delta": {"job": 4}},
+        {"id": "C", "cost": 1, "delta": {"legacy": -3}}
+      ]
+    }
+  },
+  {
+    "id": "F11",
+    "title": "加权容量刚好用满",
+    "kind": "budget",
+    "category": "容量边界",
+    "expected": "allow",
+    "rationale": "加权基数为 4，三项各增加 4，加权总量为 16，恰等于配额。任意部署顺序均合规。",
+    "input": {
+      "base": {"render": 1, "index": 1, "stream": 1},
+      "budgets": [
+        {"id": "units", "limit": 16, "weights": {"render": 2, "index": 1, "stream": 1}}
+      ],
+      "changes": [
+        {"id": "A", "cost": 5, "delta": {"render": 2}},
+        {"id": "B", "cost": 2, "delta": {"index": 4}},
+        {"id": "C", "cost": 2, "delta": {"stream": 4}}
+      ]
+    }
+  },
+  {
+    "id": "F12",
+    "title": "无需等待资源释放",
+    "kind": "budget",
+    "category": "部分部署",
+    "expected": "allow",
+    "rationale": "即使 C 最后释放资源，A 和 B 先扩容也仅占用 7 + 2 + 3 = 12。所有子集均满足限额，最终占用为 9。",
+    "input": {
+      "base": {"web": 2, "job": 2, "legacy": 3},
+      "budgets": [
+        {"id": "pool", "limit": 12, "weights": {"web": 1, "job": 1, "legacy": 1}}
+      ],
+      "changes": [
+        {"id": "A", "cost": 2, "delta": {"web": 2}},
+        {"id": "B", "cost": 1, "delta": {"job": 3}},
+        {"id": "C", "cost": 1, "delta": {"legacy": -3}}
+      ]
+    }
+  }
+]

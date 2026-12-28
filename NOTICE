@@ -1,0 +1,11 @@
+This distribution incorporates MIT-licensed code from the following projects.
+The permission notice and disclaimer in LICENSE apply to their code.
+
+Copyright (c) 2026 agent-governor contributors
+Copyright (c) 2026 receipt-guard contributors
+Copyright (c) 2026 AsOfTrace contributors
+Copyright (c) 2026 MergeBudget contributors
+Copyright (c) 2026 AgentSafeBench contributors
+
+The source tree also contains regression QA checks, AgentSafeBench fixtures and
+a Python port of its legacy evaluations. See bench/LICENSE and qa/*/LICENSE.

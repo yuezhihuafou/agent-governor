@@ -1,0 +1,16 @@
+{
+  "offset_ms": {"ref":[0,0],"cam":[-2,2],"aux":[-2,2]},
+  "features":[
+    {"id":"raw","host":"cam","event":90,"ready":100,"deps":[]},
+    {"id":"pose","host":"ref","event":92,"ready":98,"deps":["raw"]},
+    {"id":"note","host":"ref","event":93,"ready":101,"deps":[]},
+    {"id":"early","host":"ref","event":70,"ready":77,"deps":[]},
+    {"id":"label","host":"ref","event":80,"ready":108,"deps":[]}
+  ],
+  "decisions":[
+    {"id":"A","host":"ref","at":100,"uses":["pose"]},
+    {"id":"B","host":"cam","at":100,"uses":["note"]},
+    {"id":"C","host":"ref","at":100,"uses":["early"]},
+    {"id":"D","host":"ref","at":100,"uses":["label"]}
+  ]
+}

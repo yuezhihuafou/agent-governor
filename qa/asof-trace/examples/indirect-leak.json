@@ -1,0 +1,9 @@
+{
+  "offset_ms": {"ref":[0,0],"cam":[-1,1]},
+  "features": [
+    {"id":"pixels","host":"cam","event":10,"ready":26,"deps":[]},
+    {"id":"mask","host":"ref","event":12,"ready":16,"deps":["pixels"]},
+    {"id":"view","host":"ref","event":14,"ready":17,"deps":["mask"]}
+  ],
+  "decisions": [{"id":"pick","host":"ref","at":20,"uses":["view"]}]
+}

@@ -1,0 +1,8 @@
+{
+  "offset_ms": {"ref": [0, 0], "worker": [-2, 2]},
+  "features": [
+    {"id": "label", "host": "worker", "event": 86, "ready": 108, "deps": []},
+    {"id": "view", "host": "ref", "event": 89, "ready": 96, "deps": ["label"]}
+  ],
+  "decisions": [{"id": "serve", "host": "ref", "at": 100, "uses": ["view"]}]
+}

@@ -1,0 +1,1 @@
+{"details":{"reviews":[],"scanned":5,"skipped":[]},"findings":[{"code":"canary","line":1,"path":"AGENTS.md"}],"inputs":{"tree":"5c4410ccbdaabbc8449015686cab0b5f49000772ca070b350886886eee6b0edc"},"run_id":"silence-attack","stage":"sanitize","verdict":"BLOCK","version":"1.2.0"}

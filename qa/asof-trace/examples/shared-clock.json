@@ -1,0 +1,5 @@
+{
+  "offset_ms": {"ref":[0,0],"sensor":[-5,5]},
+  "features": [{"id":"sample","host":"sensor","event":41,"ready":45,"deps":[]}],
+  "decisions": [{"id":"read","host":"sensor","at":45,"uses":["sample"]}]
+}

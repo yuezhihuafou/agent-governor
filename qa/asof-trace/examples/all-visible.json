@@ -1,0 +1,11 @@
+{
+  "offset_ms": {"ref":[0,0],"cam":[-1,1],"imu":[-1,1]},
+  "features": [
+    {"id":"frame","host":"cam","event":5,"ready":8,"deps":[]},
+    {"id":"tilt","host":"imu","event":6,"ready":9,"deps":[]}
+  ],
+  "decisions": [
+    {"id":"track","host":"ref","at":10,"uses":["frame","tilt"]},
+    {"id":"align","host":"cam","at":11,"uses":["tilt"]}
+  ]
+}

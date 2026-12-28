@@ -1,0 +1,8 @@
+{
+  "offset_ms": {"ref":[0,0]},
+  "features": [
+    {"id":"raw","host":"ref","event":90,"ready":94,"deps":["pose"]},
+    {"id":"pose","host":"ref","event":92,"ready":98,"deps":["raw"]}
+  ],
+  "decisions": [{"id":"A","host":"ref","at":100,"uses":["pose"]}]
+}

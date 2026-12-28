@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AsOfTrace · Clock visibility</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172339; --muted: #58677c; --line: #d7dee8; --blue: #304fda;
+  --yes: #087760; --no: #bc422b; --paper: #f3f6fa;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 system-ui, sans-serif }
+main, header, footer { width: min(1136px, 93%); margin: auto }
+header, footer, .flex, .metrics, .controls, .mast, .legend, .foot, .actions {
+  display: flex; align-items: center; gap: 12px;
+}
+header, footer, .mast, .foot { justify-content: space-between }
+header { padding: 21px 0; border-bottom: 1px solid var(--line) }
+.brand { font-size: 21px; font-weight: 750; letter-spacing: -.8px; gap: 9px }
+.brand svg { width: 33px; height: 33px }
+small, footer, .hint, .legend { color: var(--muted); font-size: 13px }
+code, output, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums }
+code, strong, h1, h2, p, .trail, .mono { overflow-wrap: anywhere }
+.label { font-size: 11px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase }
+button, select, input { font: inherit; cursor: pointer; max-width: 100% }
+button, select {
+  border: 1px solid var(--line); border-radius: 8px; background: white;
+  color: inherit; font-weight: 600; padding: 8px 14px; font-size: 13px;
+}
+button:hover, select:hover { border-color: var(--blue); color: var(--blue) }
+button:disabled, input:disabled { cursor: default; opacity: .5 }
+:focus-visible { outline: 3px solid #ec941e; outline-offset: 3px }
+h1 { font-size: clamp(26px, 3vw, 39px); line-height: 1.15; letter-spacing: -.038em; margin: 27px 0 8px }
+p { margin: 0; color: var(--muted) }
+#intro { font-size: 15px; margin-bottom: 21px }
+.controls {
+  background: #182541; color: white; padding: 21px 25px; gap: 26px;
+  border-radius: 16px; box-shadow: 0 6px 12px #1825410d;
+}
+.controls .label { color: #bfcde8 }
+.controls select, .step {
+  background: #28395b; border-color: #485b7c; color: white; padding: 8px 10px;
+}
+.controls select { width: 100%; margin-top: 5px; display: block; font: 600 16px var(--mono) }
+.controls select:hover, .step:hover:enabled { border-color: #a8b7ff }
+.host { width: 138px; min-width: 0 }
+.slider { flex: 1; min-width: 0; display: grid; grid-template-columns: 34px 1fr 34px; gap: 12px; align-items: center }
+.step { width: 34px; height: 34px; padding: 0; font: 20px var(--mono) }
+.rail { min-width: 0; position: relative }
+input[type=range] { display: block; width: 100%; margin: 0; accent-color: #acbaff; height: 32px }
+#ticks { position: absolute; inset: 31px 8px auto; color: #c7d3ef; font: 12px var(--mono) }
+#ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+#offset { font-weight: 600; font-size: 23px; white-space: nowrap; color: #d5ddff }
+.metrics { border-left: 1px solid #44526d; padding-left: 25px; gap: 28px }
+.metrics output { display: block; font-size: 20px; font-weight: 600; white-space: nowrap; margin-top: 4px }
+#clocks { margin-top: 10px }
+.mast { margin: 18px 0 12px; flex-wrap: wrap }
+h2 { margin: 0; font-size: 18px; letter-spacing: -.4px }
+.legend { flex-wrap: wrap; gap: 15px }
+.legend span { display: inline-flex; gap: 7px; align-items: center }
+.legend i { width: 10px; height: 10px; background: var(--muted); border-radius: 100% }
+.legend span:nth-child(2) i { border-radius: 1px; transform: rotate(45deg); background: var(--ink) }
+.legend span:last-child i { width: 1px; height: 14px; background: none; border-left: 2px dashed var(--blue) }
+#cards { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start }
+details {
+  background: white; border-radius: 14px; border: 1px solid var(--line);
+  box-shadow: 0 2px 5px #16243f05; min-width: 0;
+}
+details:hover, details[open] { border-color: #93a5d5 }
+summary { display: block; list-style: none; cursor: pointer; border-radius: inherit; padding: 18px 21px 0 }
+summary::-webkit-details-marker { display: none }
+.heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.id { font: bold 21px var(--mono); color: var(--blue); background: #edf1ff; padding: 6px 11px; border-radius: 8px }
+.machine { flex: 1; min-width: 54px; color: var(--muted); font: 14px var(--mono) }
+[data-pass="true"] { --state: var(--yes); --tint: #e5f6f0 }
+[data-pass="false"] { --state: var(--no); --tint: #fff0ea }
+.status { border-radius: 6px; font-weight: 650; font-size: 13px; padding: 5px 9px; background: var(--tint); color: var(--state) }
+.margin { font: bold 18px var(--mono); color: var(--state); white-space: nowrap }
+.chart { margin: 15px 0 11px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px }
+.check { display: flex; align-items: center; gap: 10px; justify-content: space-between; min-height: 40px; font-size: 13px }
+.check b { text-align: right; color: var(--state); font: 600 13px var(--mono) }
+.graph {
+  position: relative; grid-column: 2; grid-row: 1/3;
+  background: repeating-linear-gradient(to right, #e8edf4 0 1px, transparent 1px 10%);
+  border-right: 1px solid #e8edf4; margin: 0 6px;
+}
+.line, .elapsed, .dot, .deadline { position: absolute }
+.line { height: 2px; top: 25%; width: 100%; background: #dbe2eb; transform: translateY(-50%) }
+.line + .line { top: 75% }
+.elapsed { height: 4px; top: -1px; background: var(--state) }
+.dot { width: 12px; height: 12px; top: 1px; transform: translate(-50%,-50%); border-radius: 50%; background: var(--state); box-shadow: 0 0 0 2px white }
+.line + .line .dot { transform: translate(-50%,-50%) rotate(45deg); border-radius: 2px }
+.deadline { height: 100%; border-left: 2px dashed var(--blue); transform: translateX(-1px) }
+.axis { color: var(--blue); font: 12px var(--mono); text-align: right; grid-column: 1/-1; margin-top: 5px }
+.sweep { display: flex; gap: 4px; align-items: center; margin: 0 0 13px; flex-wrap: wrap }
+.sweep:empty { display: none }
+.sweep code { color: var(--muted); font-size: 12px; margin-right: 5px }
+.sweep span {
+  text-align: center; flex: 1; padding: 5px; border-radius: 5px; font: 600 12px var(--mono);
+  background: var(--tint); color: var(--state); white-space: nowrap;
+}
+.sweep .selected { outline: 2px solid var(--ink); outline-offset: -2px }
+.foot { border-top: 1px solid #e7ebf2; padding: 12px 0; gap: 7px; font-size: 13px }
+.trail { font: 600 13px/1.5 var(--mono) }
+.disclose { color: var(--blue); white-space: nowrap; font-weight: 600 }
+.disclose::after { display: inline-block; content: '⌄'; margin-left: 6px }
+details[open] .disclose::after { transform: rotate(180deg) }
+.detail { padding: 0 21px 18px }
+.detail p { font-size: 14px }
+.steps { margin: 10px 0; padding: 0; list-style: none; border-left: 2px solid #ccd6fb }
+.steps li { padding: 4px 0 4px 12px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 13px }
+.steps li:last-child { font-weight: bold }
+.actions { margin-top: 13px; flex-wrap: wrap; gap: 8px }
+.actions button { padding: 7px 10px }
+.actions button:enabled { color: var(--blue); background: #f3f6ff; border-color: #c9d5fe }
+.actions button:enabled:hover { border-color: var(--blue) }
+#joint { margin: 20px 0; display: grid; gap: 6px; font-size: 14px; overflow-wrap: anywhere }
+footer { border-top: 1px solid var(--line); padding: 15px 0 26px; flex-wrap: wrap }
+@media (max-width: 920px) {
+  .controls { flex-wrap: wrap; padding: 16px; gap: 16px }
+  .metrics { width: 100%; border: 0; padding: 8px 0 0; justify-content: space-between }
+  .metrics output { display: inline; margin-left: 10px; font-size: 16px }
+  summary { padding: 14px 14px 0 }
+  .detail { padding: 0 14px 14px }
+}
+@media (max-width: 720px) {
+  #cards { grid-template-columns: minmax(0, 1fr) }
+  .host { flex: 1; max-width: 50% }
+  .slider { order: 3; flex: 1 0 100%; margin-bottom: 9px }
+  .metrics { order: 4; gap: 6px; flex-wrap: wrap }
+  .metrics output { margin-left: 5px }
+  #offset { font-size: 19px }
+  .controls { justify-content: space-between }
+  header { padding: 15px 0 }
+  h1 { margin-top: 20px }
+  header small { display: none }
+  .legend { font-size: 12px; gap: 11px }
+  .heading { gap: 7px }
+  .chart { column-gap: 10px }
+  .check { font-size: 12px; gap: 6px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand flex">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#304fda"/>
+      <path stroke="white" stroke-width="2.2" d="M7 12h22M7 24h22"/>
+      <circle cx="13" cy="12" r="4.3" fill="white"/>
+      <path d="M23 18.5l5.5 5.5-5.5 5.5-5.5-5.5z" fill="#abc8ff"/>
+    </svg>
+    AsOfTrace
+  </div>
+  <div class="flex"><small>Offline visibility audit</small><button id="reset">↺ Reset clocks</button></div>
+</header>
+<main>
+  <noscript>Enable JavaScript to explore the embedded audit.</noscript>
+  <h1 id="title">Which inputs arrived in time?</h1>
+  <p id="intro"></p>
+  <section class="controls" aria-label="Shared clock settings">
+    <label class="host"><span class="label">Host clock</span><select id="host"></select></label>
+    <div class="slider">
+      <button class="step" id="minus" aria-label="Decrease offset by 1 millisecond">−</button>
+      <div class="rail">
+        <input id="shift" type="range" step="1" aria-label="Offset in milliseconds">
+        <div id="ticks" aria-hidden="true"></div>
+      </div>
+      <button class="step" id="plus" aria-label="Increase offset by 1 millisecond">+</button>
+    </div>
+    <output id="offset" for="shift"></output>
+    <div class="metrics" aria-live="polite">
+      <div><span class="label">World</span><output id="number"></output></div>
+      <div><span class="label">Visible</span><output id="total"></output></div>
+    </div>
+  </section>
+  <div id="clocks" class="hint mono"></div>
+  <div class="mast">
+    <h2>Decision timelines</h2>
+    <div class="legend" aria-label="Chart legend">
+      <span><i></i>Direct event</span><span><i></i>All inputs ready</span><span><i></i>Decision</span>
+    </div>
+  </div>
+  <section id="cards" aria-label="Select a decision for its path and witnesses"></section>
+  <section id="joint" aria-label="All worlds"></section>
+</main>
+<footer><span>Global time = local time + host offset</span><span>Integer milliseconds · Zero margin passes</span></footer>
+
+<template id="card">
+  <details>
+    <summary>
+      <span class="heading">
+        <code class="id"></code><span class="machine"></span>
+        <span class="status"></span><span class="margin" role="img"></span>
+      </span>
+      <span class="chart">
+        <span class="check direct">Event only <b role="img"></b></span>
+        <span class="check actual">With deps <b role="img"></b></span>
+        <span class="graph" aria-hidden="true">
+          <span class="deadline"></span>
+          <span class="line"><i class="elapsed"></i><i class="dot"></i></span>
+          <span class="line"><i class="elapsed"></i><i class="dot"></i></span>
+        </span>
+        <span class="axis"></span>
+      </span>
+      <span class="sweep"></span>
+      <span class="foot"><span class="trail"></span><span class="disclose">Inspect path</span></span>
+    </summary>
+    <div class="detail">
+      <p class="explain"></p>
+      <ol class="steps"></ol>
+      <small class="counts"></small>
+      <div class="actions">
+        <button class="pass">Pass witness</button><button class="fail">Fail witness</button>
+      </div>
+    </div>
+  </details>
+</template>
+<script id="trace-data" type="application/json">{{TRACE_DATA}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const {trace, summary, paths, worlds} = JSON.parse(byId("trace-data").textContent);
+const hosts = Object.keys(trace.offset_ms);
+const ids = Object.keys(summary.decisions);
+const features = new Map(trace.features.map(f => [f.id, f]));
+const decisions = new Map(trace.decisions.map(d => [d.id, d]));
+const host = byId("host");
+const shift = byId("shift");
+const signed = x => x > 0 ? "+" + x : String(x);
+const pairs = summary.joint.incompatible_pairs;
+const order = pairs.length ? [...pairs[0], ...ids.filter(id => !pairs[0].includes(id))] : ids;
+const cards = new Map();
+const home = Object.fromEntries(hosts.map(name => {
+  const [low, high] = trace.offset_ms[name];
+  return [name, Math.max(low, Math.min(high, 0))];
+}));
+const active = new Set([...trace.features, ...trace.decisions].map(row => row.host));
+const variable = name => trace.offset_ms[name][0] !== trace.offset_ms[name][1];
+const primary = hosts.find(name => active.has(name) && variable(name)) || hosts.find(variable) || hosts[0];
+let current;
+
+function node(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  return el;
+}
+
+// Worlds have the same order as the Cartesian product in Python.
+function worldIndex(offset) {
+  let index = 0;
+  for (const name of hosts) {
+    const [low, high] = trace.offset_ms[name];
+    index = index * (high - low + 1) + (offset[name] - low);
+  }
+  return index;
+}
+
+function setup() {
+  for (const name of hosts) {
+    const option = node("option", name);
+    option.value = name;
+    host.append(option);
+  }
+  host.value = primary;
+  if (pairs.length) {
+    const [a, b] = pairs[0];
+    byId("title").textContent = a + " and " + b + " can never pass together.";
+    byId("intro").textContent = "Each can pass on its own. Move the clock to see how one offset affects both decisions.";
+  } else {
+    byId("intro").textContent = "Choose a host to inspect its clock. Open a decision to follow the inputs that set its margin.";
+  }
+  const joint = summary.joint;
+  const range = joint.min_visible === joint.max_visible ? joint.min_visible : joint.min_visible + "–" + joint.max_visible;
+  const countWorlds = n => n + (n === 1 ? " world" : " worlds");
+  byId("joint").append(
+    node("strong", "Across " + countWorlds(worlds.length) + " · " + range + " visible at once · " +
+         countWorlds(joint.all_visible_worlds) + " with all visible"),
+    node("p", pairs.length ? "Never visible together despite individual passes — " +
+        pairs.map(pair => pair.join(" + ")).join(", ") : "No incompatible pairs.")
+  );
+
+  for (const id of order) {
+    const el = byId("card").content.firstElementChild.cloneNode(true);
+    const stats = summary.decisions[id];
+    el.querySelector(".id").textContent = id;
+    el.querySelector(".machine").textContent = decisions.get(id).host;
+    el.querySelector(".counts").textContent = stats.status + " · " + stats.visible_count + "/" +
+      worlds.length + " visible · " + stats.event_only_count + "/" + worlds.length + " by event alone";
+    for (const kind of ["pass", "fail"]) {
+      const button = el.querySelector("." + kind);
+      const offset = stats[kind + "_offset"];
+      button.disabled = !offset;
+      if (offset) {
+        button.title = hosts.map(name => name + " " + signed(offset[name]) + " ms").join(", ");
+        button.addEventListener("click", () => show(offset));
+      }
+    }
+    // Keep the chart scale stable when a clock moves.
+    let low = Infinity, high = -Infinity;
+    for (const world of worlds) {
+      const row = world.decisions[id];
+      low = Math.min(low, row.event, row.at);
+      high = Math.max(high, row.ready, row.at);
+    }
+    const position = value => low === high ? 50 : 4 + 92 * (value - low) / (high - low);
+    cards.set(id, {el, position});
+    byId("cards").append(el);
+  }
+}
+
+function controls() {
+  const name = host.value;
+  const [low, high] = trace.offset_ms[name];
+  const value = current.offset[name];
+  shift.min = low;
+  shift.max = high;
+  shift.value = value;
+  shift.disabled = low === high;
+  shift.setAttribute("aria-valuetext", name + " " + signed(value) + " milliseconds");
+  byId("minus").disabled = value === low;
+  byId("plus").disabled = value === high;
+  byId("offset").textContent = signed(value) + " ms";
+  byId("clocks").textContent = hosts.map(h => h + " " + signed(current.offset[h]) + " ms").join("   ·   ");
+  const ticks = byId("ticks");
+  ticks.replaceChildren();
+  const steps = high - low;
+  if (Math.max(Math.abs(high), Math.abs(low)) >= 100000) return;
+  const width = Math.max(signed(low).length, signed(high).length);
+  const dense = steps > 6 || steps * (width + 1) > 21;
+  const marks = dense ? [low, high] : Array.from({length: steps + 1}, (_, i) => low + i);
+  for (const mark of marks) {
+    const tick = node("span", signed(mark));
+    tick.style.left = (steps ? 100 * (mark - low) / steps : 50) + "%";
+    ticks.append(tick);
+  }
+}
+
+// Show a small discrete range in full, holding all other clocks fixed.
+function sweep(el, id) {
+  const name = host.value;
+  const [low, high] = trace.offset_ms[name];
+  el.replaceChildren();
+  if (low === high || high - low > 6) return;
+  el.append(node("code", name + " (ms)"));
+  for (let value = low; value <= high; value++) {
+    const index = worldIndex({...current.offset, [name]: value});
+    const pass = worlds[index].decisions[id].margin >= 0;
+    const mark = node("span", signed(value) + (pass ? " ✓" : " ×"));
+    mark.dataset.pass = pass;
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", signed(value) + " ms, " + (pass ? "visible" : "late"));
+    if (value === current.offset[name]) {
+      mark.className = "selected";
+      mark.setAttribute("aria-current", "true");
+    }
+    el.append(mark);
+  }
+}
+
+function drawCard(id) {
+  const {el, position} = cards.get(id);
+  const find = selector => el.querySelector(selector);
+  const row = current.decisions[id];
+  const path = paths[row.path];
+  const pass = row.margin >= 0;
+  el.dataset.pass = pass;
+  find(".status").textContent = pass ? "✓ Visible" : "× Late";
+  find(".margin").textContent = signed(row.margin) + " ms";
+  find(".margin").setAttribute("aria-label", "Margin " + signed(row.margin) + " milliseconds");
+  find(".axis").textContent = "Decision at " + row.at + " ms";
+  find(".trail").textContent = path.join(" → ");
+  const cutoff = position(row.at);
+  find(".deadline").style.left = cutoff + "%";
+  const lines = el.querySelectorAll(".line");
+  [row.event, row.ready].forEach((time, i) => {
+    const check = find(i ? ".actual" : ".direct");
+    const visible = time <= row.at;
+    check.dataset.pass = lines[i].dataset.pass = visible;
+    check.querySelector("b").textContent = time + " " + (visible ? "✓" : "×");
+    check.querySelector("b").setAttribute("aria-label", time + " ms, " + (visible ? "pass" : "late"));
+    const start = position(time);
+    lines[i].querySelector(".dot").style.left = start + "%";
+    const bar = lines[i].querySelector(".elapsed");
+    bar.style.left = Math.min(start, cutoff) + "%";
+    bar.style.width = Math.abs(start - cutoff) + "%";
+  });
+  sweep(find(".sweep"), id);
+  const label = row.margin === 0 ? "exactly on time" : Math.abs(row.margin) + " ms " + (pass ? "early" : "late");
+  find(".explain").textContent = path[path.length - 1] + " sets the ready time at " + row.ready + " ms, " + label + ".";
+  const steps = find(".steps");
+  steps.replaceChildren();
+  for (const key of path.slice(1)) {
+    const f = features.get(key);
+    const delta = current.offset[f.host];
+    const li = document.createElement("li");
+    li.append(node("code", key + " · " + f.host),
+              node("code", f.ready + (delta < 0 ? " − " : " + ") + Math.abs(delta) + " = " + (f.ready + delta) + " ms"));
+    steps.append(li);
+  }
+}
+
+function show(offset) {
+  const index = worldIndex(offset);
+  current = worlds[index];
+  controls();
+  byId("number").textContent = (index + 1) + " / " + worlds.length;
+  byId("total").textContent = current.visible + " / " + ids.length;
+  order.forEach(drawCard);
+}
+
+function adjust(delta) {
+  show({...current.offset, [host.value]: current.offset[host.value] + delta});
+}
+
+host.addEventListener("change", () => show(current.offset));
+shift.addEventListener("input", () => show({...current.offset, [host.value]: Number(shift.value)}));
+byId("minus").addEventListener("click", () => adjust(-1));
+byId("plus").addEventListener("click", () => adjust(1));
+byId("reset").addEventListener("click", () => { host.value = primary; show(home); });
+setup();
+show(home);
+</script>
+</body>
+</html>

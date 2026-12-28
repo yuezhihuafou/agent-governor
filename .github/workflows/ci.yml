@@ -1,0 +1,36 @@
+name: agent-governor
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      evidence_dir:
+        description: Existing evidence directory to check
+        type: string
+        default: results/pool/repair
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      OMP_NUM_THREADS: "2"
+      CUDA_VISIBLE_DEVICES: ""
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run unit tests, boundary probes, OOD calibration, CLI scenarios and AgentSafeBench
+        run: bash ./reproduce.sh
+      - name: Reject drift in published evidence
+        run: |
+          git diff --exit-code -- README.md BENCH_48_RESULTS.md governor-demo.html results
+          test -z "$(git ls-files --others --exclude-standard -- results)"
+      - name: Verify a release candidate
+        env:
+          EVIDENCE_DIR: ${{ inputs.evidence_dir || 'results/pool/repair' }}
+        run: python3 -m agent_governor verify -- "$EVIDENCE_DIR"
